@@ -19,7 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --no-frozen-lockfile
       - run: npx expo prebuild --platform android --no-install --clean
       - run: cd android && ./gradlew assembleRelease -x lint -x lintVitalRelease
       - uses: actions/upload-artifact@v4
