@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o -q gacopos-source.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      - run: npx expo prebuild --platform android --no-install --clean
+      - run: cd android && ./gradlew assembleRelease -x lint -x lintVitalRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gacopos-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
